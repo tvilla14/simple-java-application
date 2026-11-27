@@ -1,0 +1,27 @@
+image: maven:3.9-eclipse-temurin-21
+
+stages:
+  - verify
+
+cache:
+  key: maven-dependencies
+  paths:
+    - .m2/repository/
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+verify-and-package:
+  stage: verify
+  script:
+    - mvn --batch-mode compile
+    - mvn --batch-mode checkstyle:check
+    - mvn --batch-mode spotbugs:check
+    - mvn --batch-mode test
+    - mvn --batch-mode package
+    - mvn --batch-mode javadoc:javadoc
+  artifacts:
+    when: on_success
+    paths:
+      - target/*.jar
+    expire_in: 1 week
