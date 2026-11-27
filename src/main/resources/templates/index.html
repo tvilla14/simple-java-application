@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Message Board</title>
+    <style>
+        body { font-family: sans-serif; margin: 2rem auto; max-width: 42rem; padding: 0 1rem; }
+        form { margin-bottom: 1.5rem; }
+        input, textarea { box-sizing: border-box; display: block; margin: 0.5rem 0; padding: 0.5rem; width: 100%; }
+        textarea { min-height: 6rem; }
+        article { border-top: 1px solid #ccc; padding: 1rem 0; }
+        article form { margin: 0.5rem 0 0; }
+        article button { width: auto; }
+        time { color: #555; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Message Board</h1>
+    <form action="/messages" method="post">
+        <label for="author">Name</label>
+        <input id="author" name="author" maxlength="100" required>
+        <label for="content">Message</label>
+        <textarea id="content" name="content" maxlength="2000" required></textarea>
+        <button type="submit">Post message</button>
+    </form>
+
+    <section aria-label="Messages">
+        <p th:if="${#lists.isEmpty(messages)}">No messages yet.</p>
+        <article th:each="message : ${messages}">
+            <h2 th:text="${message.author}">Author</h2>
+            <p th:text="${message.content}">Message content</p>
+            <time th:text="${#temporals.format(message.createdAt, 'yyyy-MM-dd HH:mm')}">Date</time>
+            <form th:action="@{/messages/{id}/delete(id=${message.id})}" method="post">
+                <button type="submit">Delete</button>
+            </form>
+        </article>
+    </section>
+</main>
+</body>
+</html>
